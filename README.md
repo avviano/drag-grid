@@ -24,6 +24,11 @@ Based on [zsarnett/Custom-Grid-View](https://github.com/zsarnett/Custom-Grid-Vie
 * [Use the view](#use-the-view)
 * [Known issues](#known-issues)
 
+## Changes in 0.1.2
+
+* Opening a page never changes your dashboard. Cards without a key, for example new cards from YAML, get one while you edit
+* Pages with such cards are also shown for users who are not administrators, and on dashboards in YAML mode
+
 ## Changes in 0.1.1
 
 * Pictures in the readme show how the view works. The view itself is the same as in 0.1.0

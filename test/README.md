@@ -15,6 +15,7 @@ Expected result for a good build:
 * test_again: runs 12, all other counts 0 (edits several times without a reload)
 * test_sizes: runs 6, failed empty (every screen size keeps its own layout)
 * test_keys: runs 6, all other counts 0 (a card is pasted on the same page)
+* test_view: runs 27, all other counts 0 (viewing never saves, cards are shown when Home Assistant refuses to save)
 * arrange: runs 3000, failed empty (random pages for the converter)
 
 `original-0.0.4.js` is the original release by zsarnett (MIT). Run it to see how a broken build fails.

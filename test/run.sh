@@ -14,4 +14,5 @@ python3 test_drag.py candidate.js 25
 python3 test_again.py candidate.js 12
 python3 test_sizes.py candidate.js 6
 python3 test_keys.py candidate.js 6
+python3 test_view.py candidate.js 3
 (cd .. && yarn -s tsc test/arrange.test.ts --outDir test/.arrange --target es2019 --module commonjs --lib es2019,dom --skipLibCheck && node test/.arrange/test/arrange.test.js; rm -rf test/.arrange)

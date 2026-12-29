@@ -90,6 +90,12 @@ export class GridView extends LitElement {
 
   private _config?: LovelaceViewConfig;
 
+  // The key of every card, in the order of the cards. Missing keys only exist here until they are stored.
+  private _keys: string[] = [];
+
+  // The config for which storing the missing keys is already tried
+  private _keysStoredFor?: LovelaceViewConfig;
+
   // The edits that are not saved yet, for each number of columns. Null brings back the automatic layout.
   @internalProperty() private _edits: { [columns: number]: GridItem[] | null } = {};
 
@@ -122,6 +128,7 @@ export class GridView extends LitElement {
 
   public setConfig(config: LovelaceViewConfig): void {
     this._config = config;
+    this._keys = this._uniqueKeys(config);
   }
 
   protected render(): TemplateResult {
@@ -192,7 +199,6 @@ export class GridView extends LitElement {
       mql.addEventListener('change', this._updateColumns);
       return mql;
     });
-    this._updateCardsWithID();
     this._updateColumns();
   }
 
@@ -233,29 +239,44 @@ export class GridView extends LitElement {
   }
 
   // Every card needs its own key. A card that is copied and pasted brings the key of the original along.
-  private get _needsKeys(): boolean {
-    const keys = (this._config?.cards || []).map(card => card.layout?.key);
-    return keys.some((key, index) => !key || keys.indexOf(key) !== index);
+  private _uniqueKeys(config: LovelaceViewConfig): string[] {
+    const keys = new Set<string>();
+
+    (config.cards || []).forEach(card => {
+      const key = card.layout?.key;
+      keys.add(key && !keys.has(key) ? key : uuidv4());
+    });
+
+    return [...keys];
   }
 
-  private _updateCardsWithID(): void {
-    if (!this._needsKeys) {
+  private get _needsKeys(): boolean {
+    return (this._config?.cards || []).some((card, index) => card.layout?.key !== this._keys[index]);
+  }
+
+  private get _cardsWithKeys(): any[] | undefined {
+    return this._config?.cards?.map((card, index) =>
+      card.layout?.key === this._keys[index] ? card : { ...card, layout: { key: this._keys[index] } },
+    );
+  }
+
+  // Only call this in edit mode, viewing a page never changes the dashboard
+  private async _storeKeys(): Promise<void> {
+    if (!this._needsKeys || this._keysStoredFor === this._config) {
       return;
     }
 
-    const keys = new Set<string>();
-    const cards = this._config!.cards!.map(card => {
-      const key = card.layout?.key;
-      if (key && !keys.has(key)) {
-        keys.add(key);
-        return card;
-      }
-      return { ...card, layout: { key: uuidv4() } };
-    });
+    this._keysStoredFor = this._config;
 
-    const newConfig = { ...this._config, cards };
-
-    this.lovelace.saveConfig(replaceView(this.lovelace!.config, this.index!, newConfig));
+    try {
+      await this.lovelace.saveConfig(
+        replaceView(this.lovelace!.config, this.index!, { ...this._config, cards: this._cardsWithKeys }),
+      );
+    } catch (err) {
+      // The grid works with the keys in memory, Save Layout stores them too
+      // eslint-disable-next-line no-console
+      console.warn('Drag Grid: the keys of the cards are not stored', err);
+    }
   }
 
   private get _isUnsaved(): boolean {
@@ -298,10 +319,8 @@ export class GridView extends LitElement {
       return;
     }
 
-    if (this.lovelace?.editMode && this._needsKeys) {
-      // This saves the config with new keys, we will be updated again
-      this._updateCardsWithID();
-      return;
+    if (this.lovelace?.editMode) {
+      this._storeKeys();
     }
 
     const columns = this._columns!;
@@ -315,7 +334,7 @@ export class GridView extends LitElement {
     const newLayout: any[] = [];
 
     for (const [index, card] of this.cards.entries()) {
-      const key = cardConfigs[index].layout?.key;
+      const key = this._keys[index];
       let item: any;
 
       for (const layout of layouts) {
@@ -407,6 +426,11 @@ export class GridView extends LitElement {
 
   private async _saveView(): Promise<void> {
     const viewConf: any = { ...this._config };
+
+    if (this._needsKeys) {
+      viewConf.cards = this._cardsWithKeys;
+    }
+
     const layouts = { ...viewConf.layouts };
     const edits = this._edits;
 
