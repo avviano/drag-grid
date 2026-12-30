@@ -80,17 +80,16 @@ Do you already use the original version? Then follow [Update from the original v
 
 ### With the Marketplace (recommended)
 
-The Marketplace is part of Home Assistant 2026.11 and newer. To add a project from a link, it needs a connected GitHub account. Home Assistant asks you to connect one if needed.
+The Marketplace is part of Home Assistant 2026.11 and newer.
 
 1. Go to **Settings** > **Marketplace**.
-2. Select **Add from link** in the upper-right corner.
-3. Under **GitHub link**, enter `https://github.com/avviano/drag-grid` and select **Add**. If you are asked for a type, choose **Dashboard**.
-4. Open the project, select **Install**, and select **Install** again.
-5. Reload your browser.
+2. Search for **Drag Grid** and open it.
+3. Select **Install**, and select **Install** again.
+4. Reload your browser.
 
 The Marketplace adds the dashboard resource for you and shows when an update is available.
 
-Home Assistant 2026.10 and older have no Marketplace. Use the manual installation below, or add the same link as a custom repository of the type **Dashboard** if you have HACS.
+Home Assistant 2026.10 and older have no Marketplace. Search for **Drag Grid** in HACS if you have it, or use the manual installation below.
 
 ### Manually
 
@@ -117,7 +116,7 @@ Did you install version 0.0.7 or older with the Marketplace? Then the folder kee
 
 ## Get updates
 
-New versions appear under **Settings** > **Updates**. For projects added from a link, Home Assistant checks every 48 hours and needs a connected GitHub account. To check right away, open the project in the Marketplace, open the three dots menu, and select **Refresh information**.
+New versions appear under **Settings** > **Updates**. This can take some hours after a release.
 
 ## Update from the original version
 
